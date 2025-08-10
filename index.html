@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Online Examination System (Demo Frontend)</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <div class="brand">
+          <span class="badge">OES</span>
+          <span>Online Examination System</span>
+        </div>
+        <div class="grow"></div>
+        <div id="clock" class="sub"></div>
+        <div id="userPill" class="userpill hide">
+          <span id="userName">Guest</span>
+          <span class="chip" id="userRole">role</span>
+          <button class="btn" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- LOGIN -->
+    <section id="loginView" class="wrap">
+      <div class="login-box">
+        <h2>Welcome</h2>
+        <p class="note">
+          Data persists in your browser via
+          <b>localStorage</b>. Use the seeded accounts below or create new ones
+          after logging in as Admin.
+        </p>
+        <div class="alert ok mt12">
+          <b>Seeded users:</b>
+          <div class="mt8">
+            <div>Admin → <code>admin@demo</code> / <code>admin123</code></div>
+            <div>
+              Instructor → <code>inst@demo</code> / <code>inst123</code>
+            </div>
+            <div>Student → <code>stud@demo</code> / <code>stud123</code></div>
+          </div>
+        </div>
+
+        <div class="mt16">
+          <div class="row">
+            <div class="col-12">
+              <label>Email</label>
+              <input id="loginEmail" placeholder="you@example.com" />
+            </div>
+            <div class="col-12">
+              <label>Password</label>
+              <input id="loginPass" type="password" placeholder="••••••••" />
+            </div>
+            <div class="col-12">
+              <button id="loginBtn" class="btn primary">Login</button>
+            </div>
+          </div>
+        </div>
+        <div id="loginMsg" class="alert err mt16 hide">Invalid credentials</div>
+      </div>
+    </section>
+
+    <!-- DASHBOARDS WRAPPER -->
+    <section id="dashWrap" class="wrap hide">
+      <div class="grid two">
+        <aside class="card">
+          <div class="hd"><b>Navigation</b></div>
+          <div class="bd">
+            <div id="navCommon"></div>
+            <div id="navAdmin" class="mt16 hide"></div>
+            <div id="navInstructor" class="mt16 hide"></div>
+            <div id="navStudent" class="mt16 hide"></div>
+          </div>
+        </aside>
+
+        <main>
+          <!-- HOME OVERVIEW -->
+          <div id="homeView" class="card">
+            <div class="hd"><b>Overview</b></div>
+            <div class="bd">
+              <div class="grid three">
+                <div class="card">
+                  <div class="hd"><b>Users</b></div>
+                  <div class="bd">
+                    <div class="flex">
+                      <div style="width: 80%" class="bar gray">
+                        <div id="usersBar" class="bar" style="width: 0%"></div>
+                      </div>
+                      <div id="usersCount" class="right"></div>
+                    </div>
+                    <div class="note mt8">
+                      Admin can add instructors/students
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="hd"><b>Questions</b></div>
+                  <div class="bd">
+                    <div class="flex">
+                      <div style="width: 80%" class="bar gray">
+                        <div id="qBar" class="bar" style="width: 0%"></div>
+                      </div>
+                      <div id="qCount" class="right"></div>
+                    </div>
+                    <div class="note mt8">
+                      Banked items with subject/topic/difficulty
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="hd"><b>Exams</b></div>
+                  <div class="bd">
+                    <div class="flex">
+                      <div style="width: 80%" class="bar gray">
+                        <div id="eBar" class="bar" style="width: 0%"></div>
+                      </div>
+                      <div id="eCount" class="right"></div>
+                    </div>
+                    <div class="note mt8">
+                      Scheduled with time windows & negative marks
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="alert warn mt16">
+                <b>Demo notice:</b> This static frontend demonstrates flows and
+                logic (randomization, timer, scoring, analytics) in the browser.
+                For production, connect these views to a secure backend (RBAC,
+                DB, proctoring, audit logs).
+              </div>
+            </div>
+          </div>
+
+          <!-- ADMIN: USERS -->
+          <div id="adminUsers" class="card hide">
+            <div class="hd">
+              <b>User Management</b
+              ><span class="right note"
+                >Create Instructor/Student accounts</span
+              >
+            </div>
+            <div class="bd">
+              <div class="row">
+                <div class="col-4">
+                  <label>Role</label>
+                  <select id="uRole">
+                    <option>Instructor</option>
+                    <option>Student</option>
+                    <option>Admin</option>
+                  </select>
+                </div>
+                <div class="col-4">
+                  <label>Email</label>
+                  <input id="uEmail" placeholder="user@demo" />
+                </div>
+                <div class="col-4">
+                  <label>Password</label>
+                  <input id="uPass" placeholder="temp123" />
+                </div>
+                <div class="col-12">
+                  <button class="btn primary" id="uCreate">Create User</button>
+                </div>
+              </div>
+
+              <div class="mt16">
+                <table id="usersTbl">
+                  <thead>
+                    <tr>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- INSTRUCTOR: QUESTION BANK -->
+          <div id="instBank" class="card hide">
+            <div class="hd">
+              <b>Question Bank</b>
+              <span class="right"
+                ><button class="btn" id="seedBtn">
+                  Seed Sample Questions
+                </button></span
+              >
+            </div>
+            <div class="bd">
+              <div class="row">
+                <div class="col-4">
+                  <label>Subject</label
+                  ><input id="qSubject" placeholder="DBMS / CN / OS" />
+                </div>
+                <div class="col-4">
+                  <label>Topic</label
+                  ><input
+                    id="qTopic"
+                    placeholder="Normalization / TCP / Threads"
+                  />
+                </div>
+                <div class="col-4">
+                  <label>Difficulty</label>
+                  <select id="qDiff">
+                    <option>Easy</option>
+                    <option>Medium</option>
+                    <option>Hard</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label>Question</label
+                  ><textarea
+                    id="qText"
+                    placeholder="Write the question stem..."
+                  ></textarea>
+                </div>
+                <div class="col-6">
+                  <label>Option A</label><input id="o0" />
+                </div>
+                <div class="col-6">
+                  <label>Option B</label><input id="o1" />
+                </div>
+                <div class="col-6">
+                  <label>Option C</label><input id="o2" />
+                </div>
+                <div class="col-6">
+                  <label>Option D</label><input id="o3" />
+                </div>
+                <div class="col-4">
+                  <label>Correct Option</label>
+                  <select id="qAns">
+                    <option value="0">A</option>
+                    <option value="1">B</option>
+                    <option value="2">C</option>
+                    <option value="3">D</option>
+                  </select>
+                </div>
+                <div class="col-4">
+                  <label>Marks per Question</label
+                  ><input id="qMarks" type="number" value="1" />
+                </div>
+                <div class="col-4">
+                  <label>Explanation (optional)</label
+                  ><input id="qExpl" placeholder="Why this is correct" />
+                </div>
+                <div class="col-12">
+                  <button class="btn primary" id="addQ">Add to Bank</button>
+                </div>
+              </div>
+
+              <div class="mt24">
+                <div class="row">
+                  <div class="col-3">
+                    <label>Filter Subject</label
+                    ><input id="fSubject" placeholder="All" />
+                  </div>
+                  <div class="col-3">
+                    <label>Filter Topic</label
+                    ><input id="fTopic" placeholder="All" />
+                  </div>
+                  <div class="col-3">
+                    <label>Filter Difficulty</label>
+                    <select id="fDiff">
+                      <option>All</option>
+                      <option>Easy</option>
+                      <option>Medium</option>
+                      <option>Hard</option>
+                    </select>
+                  </div>
+                  <div class="col-3">
+                    <label>&nbsp;</label
+                    ><button class="btn" id="applyQFilter">Apply Filter</button>
+                  </div>
+                </div>
+                <table id="bankTbl" class="mt12">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Subject</th>
+                      <th>Topic</th>
+                      <th>Diff</th>
+                      <th>Question</th>
+                      <th>Ans</th>
+                      <th>Marks</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- INSTRUCTOR: EXAMS -->
+          <div id="instExams" class="card hide">
+            <div class="hd"><b>Create / Manage Exams</b></div>
+            <div class="bd">
+              <div class="row">
+                <div class="col-6">
+                  <label>Exam Title</label
+                  ><input id="exTitle" placeholder="DBMS Quiz 1" />
+                </div>
+                <div class="col-6">
+                  <label>Subject filter</label
+                  ><input id="exSubject" placeholder="e.g., DBMS (optional)" />
+                </div>
+                <div class="col-4">
+                  <label>Topics (comma-sep, optional)</label
+                  ><input id="exTopics" placeholder="Normalization, ER" />
+                </div>
+                <div class="col-4">
+                  <label># Questions</label
+                  ><input id="exCount" type="number" value="10" />
+                </div>
+                <div class="col-4">
+                  <label>Duration (minutes)</label
+                  ><input id="exDur" type="number" value="15" />
+                </div>
+                <div class="col-4">
+                  <label>Marks/Correct</label
+                  ><input id="exMarks" type="number" value="1" />
+                </div>
+                <div class="col-4">
+                  <label>Negative/Incorrect</label
+                  ><input id="exNeg" type="number" step="0.01" value="0.25" />
+                </div>
+                <div class="col-4">
+                  <label>Difficulty Mix (E/M/H %)</label
+                  ><input id="exMix" placeholder="50/30/20 or blank" />
+                </div>
+                <div class="col-6">
+                  <label>Starts</label
+                  ><input id="exStart" type="datetime-local" />
+                </div>
+                <div class="col-6">
+                  <label>Ends</label><input id="exEnd" type="datetime-local" />
+                </div>
+                <div class="col-12">
+                  <button class="btn primary" id="createExam">
+                    Create Exam
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt24">
+                <table id="examTbl">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Window</th>
+                      <th>Filter</th>
+                      <th>Q</th>
+                      <th>Marks/Neg</th>
+                      <th>Stats</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- STUDENT: AVAILABLE EXAMS -->
+          <div id="studAvail" class="card hide">
+            <div class="hd"><b>Available Exams</b></div>
+            <div class="bd">
+              <table id="availTbl">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Opens</th>
+                    <th>Closes</th>
+                    <th>Duration</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- STUDENT: ATTEMPTS -->
+          <div id="studAttempts" class="card hide">
+            <div class="hd"><b>My Attempts</b></div>
+            <div class="bd">
+              <table id="attemptTbl">
+                <thead>
+                  <tr>
+                    <th>Exam</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Submitted</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- EXAM INTERFACE -->
+          <div id="examView" class="card hide">
+            <div class="hd">
+              <b id="examTitle">Exam</b>
+              <span class="right">
+                <span class="tag">Time left: <b id="timeLeft">--:--</b></span>
+                <button class="btn danger" id="submitExam">Submit</button>
+              </span>
+            </div>
+            <div class="bd exam-wrap">
+              <aside class="card">
+                <div class="hd"><b>Questions</b></div>
+                <div class="bd qnav" id="qNav"></div>
+              </aside>
+              <section class="card">
+                <div class="hd">
+                  <b id="qHdr">Question</b>
+                  <span class="right"
+                    ><button class="btn" id="markBtn">
+                      Mark for review
+                    </button></span
+                  >
+                </div>
+                <div class="bd" id="qBody"></div>
+              </section>
+            </div>
+          </div>
+
+          <!-- RESULTS -->
+          <div id="resultView" class="card hide">
+            <div class="hd"><b>Results</b></div>
+            <div class="bd" id="resultBody"></div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <script src="app.js"></script>
+  </body>
+</html>
